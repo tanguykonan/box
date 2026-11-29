@@ -1,6 +1,7 @@
 mod builder;
 mod config;
 mod format;
+mod init;
 mod inspector;
 mod manifest;
 mod registry;
@@ -21,6 +22,7 @@ use std::process::exit;
     about = "Box - Autonomous Application Packaging & Runtime Engine",
     long_about = "Box • Autonomous Application Packaging & Runtime Engine\nPackage, distribute, and execute Python and Node.js/TypeScript applications\nas hermetic, self-contained .box archives without virtual environments or host runtime installs.",
     after_help = "Commands:
+  init        Initialize a boxconfig.yml configuration file for a project
   build       Package a project directory into a standalone .box archive
   run         Execute a .box archive locally or auto-pull & run from registry
   info        Inspect .box archive manifest, runtime specs, volumes, and integrity
@@ -65,6 +67,37 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
+    /// Initialize a boxconfig.yml configuration file for a project
+    Init {
+        /// Target directory to initialize (default: current directory)
+        #[arg(default_value = ".")]
+        path: String,
+
+        /// Package name
+        #[arg(short = 'n', long = "name")]
+        name: Option<String>,
+
+        /// Runtime type: node or python
+        #[arg(short = 'r', long = "runtime")]
+        runtime: Option<String>,
+
+        /// Runtime version (e.g. "20", "3.12")
+        #[arg(long = "runtime-version")]
+        runtime_version: Option<String>,
+
+        /// Entrypoint file
+        #[arg(short = 'e', long = "entrypoint")]
+        entrypoint: Option<String>,
+
+        /// Overwrite boxconfig.yml if it already exists
+        #[arg(short = 'f', long = "force")]
+        force: bool,
+
+        /// Non-interactive mode, accept all detected/default values
+        #[arg(short = 'y', long = "yes")]
+        yes: bool,
+    },
+
     /// Build a hermetic .box archive from a project directory
     Build {
         /// Path to project directory containing boxconfig.yml (default: current directory)
@@ -229,6 +262,28 @@ fn main() {
     let cli = Cli::parse();
 
     match cli.command {
+        Some(Commands::Init {
+            path,
+            name,
+            runtime,
+            runtime_version,
+            entrypoint,
+            force,
+            yes,
+        }) => {
+            if let Err(e) = init::init(
+                Some(&path),
+                name.as_deref(),
+                runtime.as_deref(),
+                runtime_version.as_deref(),
+                entrypoint.as_deref(),
+                force,
+                yes,
+            ) {
+                eprintln!("{}: {}", style("Error").red().bold(), e);
+                exit(1);
+            }
+        }
         Some(Commands::Build { path }) => {
             if let Err(e) = builder::build(Some(&path)) {
                 eprintln!("{}: {}", style("Error").red().bold(), e);

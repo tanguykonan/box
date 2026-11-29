@@ -19,6 +19,7 @@ fn test_cli_help() {
         .assert()
         .success()
         .stdout(predicate::str::contains("Autonomous Application Packaging"))
+        .stdout(predicate::str::contains("init"))
         .stdout(predicate::str::contains("build"))
         .stdout(predicate::str::contains("run"))
         .stdout(predicate::str::contains("volume"));
@@ -95,4 +96,23 @@ runtime:
         .stdout(predicate::str::contains("cli-test-app"))
         .stdout(predicate::str::contains("payload_sha256"))
         .stdout(predicate::str::contains("Plain Source"));
+}
+
+#[test]
+fn test_cli_init() {
+    let dir = tempdir().expect("Failed to create tempdir");
+    let path_str = dir.path().to_string_lossy().to_string();
+
+    let mut cmd = Command::cargo_bin("box").unwrap();
+    cmd.args(["init", &path_str, "-y", "-n", "test-app", "-r", "node"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Created"));
+
+    let config_path = dir.path().join("boxconfig.yml");
+    assert!(config_path.is_file());
+
+    let content = fs::read_to_string(&config_path).unwrap();
+    assert!(content.contains("name: test-app"));
+    assert!(content.contains("type: node"));
 }

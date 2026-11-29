@@ -1,6 +1,7 @@
 pub mod builder;
 pub mod config;
 pub mod format;
+pub mod init;
 pub mod inspector;
 pub mod manifest;
 pub mod registry;
