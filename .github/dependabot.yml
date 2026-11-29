@@ -16,3 +16,6 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "ureq"
+        update-types: ["version-update:semver-major"]

@@ -1,0 +1,9 @@
+# Configuration for cargo-audit / rustsec/audit-check
+
+[advisories]
+ignore = [
+    # unsafe-libyaml is unmaintained (transitive dependency via serde_yaml)
+    "RUSTSEC-2024-0449",
+    # chrono is unmaintained informational warning
+    "RUSTSEC-2026-0543",
+]
