@@ -1,7 +1,7 @@
 use console::style;
 use std::fs;
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 fn sanitize_name(name: &str) -> String {
     let clean: String = name
@@ -25,7 +25,7 @@ fn sanitize_name(name: &str) -> String {
 
 fn prompt_input(label: &str, default: &str) -> String {
     print!("{} [{}]: ", style(label).bold(), style(default).cyan());
-    io::stdout().flush().unwrap_or(());
+    let _ = io::stdout().flush();
 
     let mut input = String::new();
     if io::stdin().read_line(&mut input).is_ok() {
@@ -176,12 +176,6 @@ pub fn init(
         }
     }
 
-    let default_runtime_version = if detected_runtime == "python" {
-        "3.12"
-    } else {
-        "20"
-    };
-
     // 3. Resolve final values (args > interactive prompts > detected defaults)
     let final_name = if let Some(n) = name_arg {
         sanitize_name(n)
@@ -265,7 +259,7 @@ protect: false
 
     println!(
         "{} Created {}",
-        style("✔").green().bold(),
+        style("[+]").green().bold(),
         style(config_path.display()).cyan()
     );
     println!(
