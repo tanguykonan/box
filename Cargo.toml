@@ -29,7 +29,7 @@ hex = "0.4"
 dotenvy = "0.15"
 directories = "6.0"
 tempfile = "3.14"
-walkdir = "2.5"
+walkdir = "3.0"
 ureq = { version = "2.10", features = ["json", "native-tls"] }
 indicatif = { version = "0.18", features = ["rayon"] }
 console = "0.16"
